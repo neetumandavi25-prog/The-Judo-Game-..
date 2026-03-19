@@ -1,0 +1,2196 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JUDO MASTER â€” Virtual Dojo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #e8001d;
+    --yellow: #f5c400;
+    --bround: #0057e7;
+    --dark: #090c10;
+    --black: #050709;
+    --panel: #0f1419;
+    --panel2: #161d24;
+    --text: #e8eaf0;
+    --muted: #5a6472;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,0,29,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,0,29,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* SCREENS */
+  .screen { display: none; position: relative; z-index: 1; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== SPLASH SCREEN ===== */
+  #splash {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: radial-gradient(ellipse at center, #1a0005 0%, var(--darker) 70%);
+  }
+
+  .splash-inner { padding: 40px 20px; }
+
+  .judo-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(48px, 12vw, 100px);
+    font-weight: 900;
+    letter-spacing: 8px;
+    background: linear-gradient(135deg, #fff 0%, var(--gold) 40%, var(--red) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    animation: logoIn 1s ease-out forwards;
+  }
+
+  .judo-sub {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(16px, 4vw, 28px);
+    letter-spacing: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    animation: fadeUp 1s 0.3s ease-out both;
+  }
+
+  .dojo-icon {
+    font-size: 100px;
+    margin: 30px 0;
+    animation: float 3s ease-in-out infinite;
+    display: block;
+  }
+
+  .belt-strip {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 20px 0 40px;
+    animation: fadeUp 1s 0.6s ease-out both;
+  }
+
+  .belt {
+    width: 40px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .start-btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 6px;
+    padding: 18px 60px;
+    background: var(--red);
+    color: white;
+    border: none;
+    cursor: pointer;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.2s;
+    animation: fadeUp 1s 0.9s ease-out both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .start-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 2s 2s infinite;
+  }
+
+  .start-btn:hover { background: #ff0022; transform: scale(1.05); }
+
+
+  /* ===== HOME SCREEN ===== */
+  #home { background: var(--darker); }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--panel);
+    border-bottom: 2px solid var(--red);
+  }
+
+  .top-bar .logo-sm {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--red);
+    letter-spacing: 3px;
+  }
+
+  .player-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, var(--red), #600010);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    border: 2px solid var(--gold);
+  }
+
+  .player-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .belt-badge {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  /* XP Bar */
+  .xp-bar-wrap {
+    padding: 10px 20px;
+    background: var(--panel);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #1e2830;
+  }
+
+  .xp-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; white-space: nowrap; }
+
+  .xp-bar {
+    flex: 1;
+    height: 6px;
+    background: #1e2830;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .xp-fill {
+    height: 100%;
+    width: 35%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    border-radius: 3px;
+    animation: xpGrow 1.5s ease-out;
+  }
+
+  .xp-num { font-size: 12px; color: var(--gold); font-weight: 700; }
+
+  /* HERO BANNER */
+  .hero-banner {
+    background: linear-gradient(135deg, #1a0005 0%, #0a0d14 60%);
+    padding: 30px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid #1e2830;
+  }
+
+  .hero-banner::before {
+    content: 'ðŸ¥‹';
+    position: absolute;
+    font-size: 200px;
+    opacity: 0.04;
+    right: -20px;
+    top: -30px;
+    transform: rotate(-15deg);
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 4px;
+    color: var(--white);
+  }
+
+  .hero-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245,196,0,0.1);
+    border: 1px solid rgba(245,196,0,0.3);
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  /* MAIN MENU GRID */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 20px;
+    flex: 1;
+  }
+
+  .menu-card {
+    background: var(--panel);
+    border: 1px solid #1e2830;
+    border-radius: 4px;
+    padding: 24px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .menu-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .menu-card:hover { transform: translateY(-3px); border-color: var(--red); }
+  .menu-card:hover::before { opacity: 1; }
+
+  .menu-card.learn::before { background: linear-gradient(135deg, rgba(0,87,231,0.15), transparent); }
+  .menu-card.play::before { background: linear-gradient(135deg, rgba(232,0,29,0.15), transparent); }
+  .menu-card.challenge::before { background: linear-gradient(135deg, rgba(245,196,0,0.15), transparent); }
+  .menu-card.progress::before { background: linear-gradient(135deg, rgba(0,200,100,0.15), transparent); }
+
+  .card-icon { font-size: 44px; position: relative; z-index: 1; }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .menu-card.learn .card-title { color: #4d9fff; }
+  .menu-card.play .card-title { color: var(--red); }
+  .menu-card.challenge .card-title { color: var(--gold); }
+  .menu-card.progress .card-title { color: #00c864; }
+
+  .card-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-badge {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .menu-card.learn .card-badge { background: rgba(0,87,231,0.2); color: #4d9fff; }
+  .menu-card.play .card-badge { background: rgba(232,0,29,0.2); color: var(--red); }
+  .menu-card.challenge .card-badge { background: rgba(245,196,0,0.2); color: var(--gold); }
+  .menu-card.progress .card-badge { background: rgba(0,200,100,0.2); color: #00c864; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    display: flex;
+    background: var(--panel);
+    border-top: 2px solid #1e2830;
+  }
+
+  .nav-btn {
+    flex: 1;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    transition: color 0.2s;
+  }
+
+  .nav-btn:hover, .nav-btn.active { color: var(--red); }
+  .nav-btn .nav-icon { font-size: 22px; }
+
+  /* ===== LEARN SCREEN ===== */
+  #learn { background: var(--darker); }
+
+  .screen-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--panel);
+    border-bottom: 2px solid var(--blue);
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .screen-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 4px;
+  }
+
+  .belt-progress {
+    padding: 16px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid #1e2830;
+  }
+
+  .belt-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .belt-tab {
+    flex-shrink: 0;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    background: var(--panel2);
+    color: var(--muted);
+  }
+
+  .belt-tab.active { color: white; }
+  .belt-tab[data-belt="white"].active { background: #888; border-color: #aaa; color: #000; }
+  .belt-tab[data-belt="yellow"].active { background: #c8a000; border-color: var(--gold); }
+  .belt-tab[data-belt="orange"].active { background: #c85000; border-color: #ff6a00; }
+  .belt-tab[data-belt="green"].active { background: #006820; border-color: #00c864; }
+  .belt-tab[data-belt="blue"].active { background: var(--blue); border-color: #4d9fff; }
+  .belt-tab[data-belt="brown"].active { background: #5c3000; border-color: #8B4513; }
+  .belt-tab[data-belt="black"].active { background: #111; border-color: #444; color: white; }
+
+  .techniques-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .technique-card {
+    background: var(--panel);
+    border: 1px solid #1e2830;
+    border-radius: 4px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .technique-card:hover { border-color: #4d9fff; transform: translateX(4px); }
+  .technique-card.locked { opacity: 0.4; cursor: not-allowed; }
+
+  .tech-num {
+    width: 36px;
+    height: 36px;
+    background: rgba(0,87,231,0.15);
+    border: 1px solid rgba(0,87,231,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #4d9fff;
+    flex-shrink: 0;
+  }
+
+  .technique-card.done .tech-num { background: rgba(0,200,100,0.15); border-color: rgba(0,200,100,0.3); color: #00c864; }
+
+  .tech-info { flex: 1; }
+  .tech-name { font-size: 17px; font-weight: 700; color: var(--text); }
+  .tech-name-jp { font-size: 12px; color: var(--muted); }
+  .tech-tags { display: flex; gap: 6px; margin-top: 6px; }
+  .tech-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .tech-arrow { font-size: 20px; color: var(--muted); }
+
+  /* ===== TECHNIQUE DETAIL ===== */
+  #technique { background: var(--darker); }
+
+  .technique-header {
+    padding: 20px;
+    background: linear-gradient(135deg, #0d1520, #0a1018);
+    border-bottom: 2px solid #4d9fff;
+  }
+
+  .tech-detail-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 4px;
+    color: white;
+  }
+
+  .tech-detail-jp {
+    font-size: 16px;
+    color: #4d9fff;
+    letter-spacing: 2px;
+  }
+
+  /* Animation Demo */
+  .animation-box {
+    background: #0a0f15;
+    margin: 0 20px 16px;
+    border-radius: 4px;
+    border: 1px solid #1e2830;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .anim-stage {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    position: relative;
+    background: radial-gradient(ellipse at center, #0d1520 0%, #070b10 100%);
+  }
+
+  .judoka {
+    font-size: 70px;
+    transition: all 0.5s ease;
+    display: inline-block;
+    filter: drop-shadow(0 4px 20px rgba(232,0,29,0.3));
+  }
+
+  .judoka.tori { animation: none; }
+  .judoka.uke { animation: none; }
+
+  .play-anim-btn {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(232,0,29,0.8);
+    border: none;
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    padding: 6px 16px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  .anim-label {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* Steps */
+  .steps-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px 20px;
+  }
+
+  .steps-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .step-item {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.4s ease-out forwards;
+  }
+
+  .step-item:nth-child(1) { animation-delay: 0.1s; }
+  .step-item:nth-child(2) { animation-delay: 0.2s; }
+  .step-item:nth-child(3) { animation-delay: 0.3s; }
+  .step-item:nth-child(4) { animation-delay: 0.4s; }
+  .step-item:nth-child(5) { animation-delay: 0.5s; }
+
+  /* highlight active step during animation */
+  .step-item.active {
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    background: var(--red);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .step-tip {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .master-btn {
+    display: block;
+    width: calc(100% - 40px);
+    margin: 0 20px 20px;
+    padding: 16px;
+    background: var(--red);
+    border: none;
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 4px;
+    cursor: pointer;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    transition: all 0.2s;
+  }
+  .master-btn:hover { background: #ff0022; }
+
+  /* ===== PLAY/BATTLE SCREEN ===== */
+  #play { background: var(--darker); }
+
+  .battle-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--panel);
+    border-bottom: 2px solid var(--red);
+  }
+
+  .opponents-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .opponent-card {
+    background: var(--panel);
+    border: 1px solid #1e2830;
+    border-radius: 4px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .opponent-card:hover { border-color: var(--red); }
+
+  .opp-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+
+  .opp-info { flex: 1; }
+  .opp-name { font-size: 18px; font-weight: 700; }
+  .opp-belt { font-size: 12px; color: var(--muted); letter-spacing: 1px; margin-top: 2px; }
+
+  .opp-stats {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .opp-stat {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .difficulty {
+    display: flex;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .diff-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #1e2830;
+  }
+
+  /* ===== BATTLE GAME SCREEN ===== */
+  #battle { background: var(--darker); }
+
+  .battle-arena {
+    background: linear-gradient(180deg, #0a0010 0%, #0d0515 40%, #0a0d10 100%);
+    padding: 16px 20px;
+    position: relative;
+    border-bottom: 1px solid #1e2830;
+  }
+
+  .fighters-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .fighter {
+    text-align: center;
+  }
+
+  .fighter-sprite { font-size: 64px; display: block; }
+  .fighter-name { font-size: 12px; font-weight: 700; letter-spacing: 2px; margin-top: 4px; }
+
+  .vs-badge {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--red);
+    text-shadow: 0 0 20px var(--red);
+    animation: pulse 1s infinite;
+  }
+
+  .health-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .health-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .health-name { font-size: 11px; font-weight: 700; letter-spacing: 1px; width: 50px; }
+  .health-name.right { text-align: right; }
+
+  .health-bar {
+    flex: 1;
+    height: 10px;
+    background: #1e2830;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .health-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .health-fill.player { background: linear-gradient(90deg, #00c864, #00ff80); }
+  .health-fill.enemy { background: linear-gradient(90deg, var(--red), #ff4444); }
+
+  /* Score */
+  .score-row {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    padding: 10px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid #1e2830;
+  }
+
+  .score-item {
+    text-align: center;
+  }
+
+  .score-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; }
+  .score-val { font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 700; color: var(--gold); }
+
+  /* Moves */
+  .moves-section {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+  }
+
+  .moves-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .jp-toggle {
+    margin-left: 10px;
+    padding: 6px 10px;
+    background: #1e2830;
+    border: 1px solid #303a44;
+    color: var(--text);
+    font-size: 11px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  .jp-toggle.active {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Cinematic stage that replays the real technique during battle */
+  .battle-stage {
+    background: #0b1016;
+    border: 1px solid #1e2830;
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+  }
+  .battle-stage .stage-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .stage-label { font-size: 11px; letter-spacing: 2px; color: var(--muted); }
+  .stage-tech { font-family: 'Bebas Neue', sans-serif; letter-spacing: 3px; color: var(--gold); font-size: 18px; }
+  .stage-step { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .stage-arena {
+    background: radial-gradient(ellipse at center,#0f1620 0%, #070b10 100%);
+    border: 1px solid #1e2830;
+    border-radius: 4px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .stage-judoka { font-size: 42px; transition: transform 0.4s ease; }
+  .stage-judoka.tori { text-shadow: 0 0 14px rgba(232,0,29,0.4); }
+  .stage-judoka.uke { text-shadow: 0 0 14px rgba(0,200,100,0.25); }
+  .stage-step-label {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .stage-progress {
+    margin-top: 8px;
+    height: 6px;
+    background: #111820;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .stage-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    transition: width 0.25s ease;
+  }
+
+  .moves-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .move-btn {
+    background: var(--panel);
+    border: 1px solid #1e2830;
+    border-radius: 4px;
+    padding: 12px 10px 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+  }
+
+  .move-btn:hover { border-color: var(--red); background: rgba(232,0,29,0.1); }
+  .move-btn:active { transform: scale(0.95); }
+  .move-btn.special { border-color: rgba(245,196,0,0.3); }
+  .move-btn.special:hover { background: rgba(245,196,0,0.1); border-color: var(--gold); }
+
+  .move-btn .move-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+  .move-btn .move-name { font-size: 13px; letter-spacing: 1px; }
+  .move-btn .move-dmg { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .move-btn.special .move-name { color: var(--gold); }
+
+  .move-demo {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .battle-log {
+    background: var(--panel);
+    border: 1px solid #1e2830;
+    border-radius: 4px;
+    padding: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 60px;
+    line-height: 1.6;
+  }
+
+  .log-entry { color: var(--text); }
+  .log-entry.hit { color: var(--red); }
+  .log-entry.good { color: #00c864; }
+  .log-entry.special { color: var(--gold); }
+
+  /* ===== CHALLENGE SCREEN ===== */
+  #challenge { background: var(--darker); }
+
+  .challenge-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--panel);
+    border-bottom: 2px solid var(--gold);
+  }
+
+  .challenges-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .challenge-card {
+    background: var(--panel);
+    border: 1px solid #1e2830;
+    border-radius: 4px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .challenge-card:hover { border-color: var(--gold); }
+
+  .challenge-icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .challenge-icon-wrap.daily { background: rgba(0,87,231,0.15); border: 1px solid rgba(0,87,231,0.3); }
+  .challenge-icon-wrap.selfdef { background: rgba(232,0,29,0.15); border: 1px solid rgba(232,0,29,0.3); }
+  .challenge-icon-wrap.speed { background: rgba(245,196,0,0.15); border: 1px solid rgba(245,196,0,0.3); }
+  .challenge-icon-wrap.tournament { background: rgba(0,200,100,0.15); border: 1px solid rgba(0,200,100,0.3); }
+
+  .ch-info { flex: 1; }
+  .ch-name { font-size: 17px; font-weight: 700; }
+  .ch-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .ch-reward { font-size: 12px; color: var(--gold); margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+
+  .ch-status {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  /* ===== PROGRESS SCREEN ===== */
+  #progress { background: var(--darker); }
+
+  .progress-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--panel);
+    border-bottom: 2px solid #00c864;
+  }
+
+  .progress-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  .rank-card {
+    background: linear-gradient(135deg, #0d1a10, #0a0f0d);
+    border: 1px solid rgba(0,200,100,0.2);
+    border-radius: 4px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .rank-belt-display {
+    font-size: 80px;
+    display: block;
+    margin-bottom: 10px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .rank-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 4px;
+    color: var(--gold);
+  }
+
+  .rank-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid #1e2830;
+    border-radius: 4px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; letter-spacing: 1px; }
+
+  .achievements-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .achievement-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--panel);
+    border: 1px solid #1e2830;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+  }
+
+  .ach-icon { font-size: 28px; }
+  .ach-name { font-size: 15px; font-weight: 700; }
+  .ach-desc { font-size: 12px; color: var(--muted); }
+  .ach-check { margin-left: auto; font-size: 20px; }
+
+  /* ===== RESULT SCREEN ===== */
+  #result {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: radial-gradient(ellipse at center, #1a0005, var(--darker));
+  }
+
+  .result-inner { padding: 40px 30px; }
+
+  .result-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 48px;
+    font-weight: 900;
+    animation: resultIn 0.5s ease-out;
+  }
+
+  .result-title.win { color: var(--gold); text-shadow: 0 0 30px rgba(245,196,0,0.5); }
+  .result-title.lose { color: var(--red); text-shadow: 0 0 30px rgba(232,0,29,0.5); }
+
+  .result-emoji { font-size: 80px; display: block; margin: 20px 0; animation: float 2s ease-in-out infinite; }
+
+  .result-xp {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: #00c864;
+    margin: 16px 0;
+  }
+
+  .result-btns { display: flex; gap: 12px; justify-content: center; margin-top: 24px; }
+
+  .r-btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    padding: 14px 30px;
+    border: none;
+    cursor: pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: all 0.2s;
+  }
+
+  .r-btn.primary { background: var(--red); color: white; }
+  .r-btn.secondary { background: var(--panel); color: var(--text); border: 1px solid #1e2830; clip-path: none; }
+  .r-btn:hover { opacity: 0.85; }
+
+  /* ANIMATIONS */
+  @keyframes logoIn {
+    from { opacity: 0; transform: scale(0.8) translateY(-20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  @keyframes shimmer {
+    to { transform: translateX(200%); }
+  }
+
+  @keyframes xpGrow {
+    from { width: 0; }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  @keyframes resultIn {
+    from { opacity: 0; transform: scale(1.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  @keyframes throw {
+    0% { transform: translateX(0) rotate(0deg); }
+    50% { transform: translateX(-40px) rotate(-20deg); }
+    100% { transform: translateX(0) rotate(0deg); }
+  }
+
+  @keyframes dodge {
+    0% { transform: translateY(0); }
+    30% { transform: translateY(-20px); }
+    100% { transform: translateY(0); }
+  }
+
+  /* new simple movement keyframes for step-by-step animation */
+  @keyframes step-in {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(-20px); }
+    100% { transform: translateX(0); }
+  }
+  @keyframes wrap {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(-15deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes lift {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+    100% { transform: translateY(0); }
+  }
+
+  @keyframes sweep {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(30px) rotate(8deg); }
+    100% { transform: translateX(0); }
+  }
+
+  @keyframes pin {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1) translateY(4px); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes ippon-blast {
+    0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255,0,34,0.6)); }
+    50% { transform: scale(1.2); filter: drop-shadow(0 0 14px rgba(255,0,34,0.6)); }
+    100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255,0,34,0)); }
+  }
+
+  .shake { animation: shake 0.4s ease-out; }
+  .throw-anim { animation: throw 0.6s ease-out; }
+  .dodge-anim { animation: dodge 0.4s ease-out; }
+  .step-in-anim { animation: step-in 0.6s ease-out; }
+  .wrap-anim { animation: wrap 0.6s ease-out; }
+  .lift-anim { animation: lift 0.6s ease-out; }
+  .sweep-anim { animation: sweep 0.5s ease-out; }
+  .pin-anim { animation: pin 0.5s ease-out; }
+  .ippon-anim { animation: ippon-blast 0.6s ease-out; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: var(--gold);
+    color: #000;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    padding: 10px 24px;
+    border-radius: 4px;
+    z-index: 999;
+    transition: transform 0.3s ease;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 400px) {
+    .menu-grid { grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+    .moves-grid { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== SPLASH ===== -->
+<div class="screen active" id="splash">
+  <div class="splash-inner">
+    <div class="judo-logo">JUDO</div>
+    <div class="judo-sub">MASTER</div>
+    <span class="dojo-icon">ðŸ¥‹</span>
+    <div class="belt-strip">
+      <div class="belt" style="background:#ddd"></div>
+      <div class="belt" style="background:#ffd700"></div>
+      <div class="belt" style="background:#ff8c00"></div>
+      <div class="belt" style="background:#228B22"></div>
+      <div class="belt" style="background:#0057e7"></div>
+      <div class="belt" style="background:#8B4513"></div>
+      <div class="belt" style="background:#111"></div>
+    </div>
+    <button class="start-btn" onclick="showScreen('home')">ENTER DOJO</button>
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<div class="screen" id="home">
+  <div class="top-bar">
+    <div class="logo-sm">JUDO MASTER</div>
+    <div class="player-info">
+      <div class="avatar">ðŸ¥‹</div>
+      <div>
+        <div class="player-name">PLAYER 1</div>
+        <div class="belt-badge">â¬œ WHITE BELT</div>
+      </div>
+    </div>
+    <button class="jp-toggle" id="jpToggleHome" onclick="toggleJP()">JP: OFF</button>
+  </div>
+  <div class="xp-bar-wrap">
+    <div class="xp-label">XP</div>
+    <div class="xp-bar"><div class="xp-fill" id="xpBar"></div></div>
+    <div class="xp-num" id="xpNum">350 / 1000</div>
+  </div>
+  <div class="hero-banner">
+    <div class="hero-title">WELCOME TO THE DOJO</div>
+    <div class="hero-sub">Master the art of Judo â€” anytime, anywhere</div>
+    <div class="streak-badge">ðŸ”¥ 3 Day Streak â€” Keep it up!</div>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-card learn" onclick="showScreen('learn')">
+      <div class="card-icon">ðŸ“–</div>
+      <div class="card-title">LEARN</div>
+      <div class="card-desc">Master techniques step by step with animations</div>
+      <div class="card-badge">12 TECHNIQUES</div>
+    </div>
+    <div class="menu-card play" onclick="showScreen('play')">
+      <div class="card-icon">âš”ï¸</div>
+      <div class="card-title">BATTLE</div>
+      <div class="card-desc">Fight opponents and earn points & XP</div>
+      <div class="card-badge">FIGHT MODE</div>
+    </div>
+    <div class="menu-card challenge" onclick="showScreen('challenge')">
+      <div class="card-icon">ðŸ†</div>
+      <div class="card-title">CHALLENGE</div>
+      <div class="card-desc">Daily missions, self-defense & tournaments</div>
+      <div class="card-badge">3 ACTIVE</div>
+    </div>
+    <div class="menu-card progress" onclick="showScreen('progress')">
+      <div class="card-icon">ðŸ“Š</div>
+      <div class="card-title">PROGRESS</div>
+      <div class="card-desc">Track your belt rank and achievements</div>
+      <div class="card-badge">WHITE BELT</div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn active"><span class="nav-icon">ðŸ </span>HOME</button>
+    <button class="nav-btn" onclick="showScreen('learn')"><span class="nav-icon">ðŸ“–</span>LEARN</button>
+    <button class="nav-btn" onclick="showScreen('play')"><span class="nav-icon">âš”ï¸</span>BATTLE</button>
+    <button class="nav-btn" onclick="showScreen('challenge')"><span class="nav-icon">ðŸ†</span>CHALLENGE</button>
+    <button class="nav-btn" onclick="showScreen('progress')"><span class="nav-icon">ðŸ“Š</span>RANK</button>
+  </div>
+</div>
+
+<!-- ===== LEARN ===== -->
+<div class="screen" id="learn">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('home')">â†</button>
+    <div class="screen-title" style="color:#4d9fff">TECHNIQUE DOJO</div>
+  </div>
+  <div class="belt-progress">
+    <div class="belt-tabs">
+      <div class="belt-tab active" data-belt="white" onclick="filterBelt(this)">â¬œ WHITE</div>
+      <div class="belt-tab" data-belt="yellow" onclick="filterBelt(this)">ðŸŸ¡ YELLOW</div>
+      <div class="belt-tab" data-belt="orange" onclick="filterBelt(this)">ðŸŸ  ORANGE</div>
+      <div class="belt-tab" data-belt="green" onclick="filterBelt(this)">ðŸŸ¢ GREEN</div>
+      <div class="belt-tab" data-belt="blue" onclick="filterBelt(this)">ðŸ”µ BLUE</div>
+      <div class="belt-tab" data-belt="brown" onclick="filterBelt(this)">ðŸŸ¤ BROWN</div>
+      <div class="belt-tab" data-belt="black" onclick="filterBelt(this)">â¬› BLACK</div>
+    </div>
+  </div>
+  <div class="techniques-list" id="techniquesList"></div>
+</div>
+
+<!-- ===== TECHNIQUE DETAIL ===== -->
+<div class="screen" id="technique">
+  <div class="screen-header" style="border-color:#4d9fff">
+    <button class="back-btn" onclick="showScreen('learn')">â†</button>
+    <div class="screen-title" style="color:#4d9fff" id="techDetailTitle">TECHNIQUE</div>
+  </div>
+  <div class="technique-header">
+    <div class="tech-detail-name" id="techDetailName">O GOSHI</div>
+    <div class="tech-detail-jp" id="techDetailJp">å¤§è…° â€” Major Hip Throw</div>
+  </div>
+  <div class="animation-box">
+    <div class="anim-stage" id="animStage">
+      <span class="judoka tori" id="toriSprite">🥋</span>
+      <span class="judoka uke" id="ukeSprite">🤼</span>
+    </div>
+    <div class="anim-label" id="animLabel">TORI vs UKE</div>
+    <button class="play-anim-btn" onclick="playAnimation()">â–¶ PLAY</button>
+  </div>
+  <div class="steps-container" id="stepsContainer"></div>
+  <button class="master-btn" id="masterBtn" onclick="markMastered()">âœ“ MARK AS MASTERED</button>
+</div>
+
+<!-- ===== PLAY / OPPONENT SELECT ===== -->
+<div class="screen" id="play">
+  <div class="battle-header">
+    <button class="back-btn" onclick="showScreen('home')">â†</button>
+    <div class="screen-title" style="color:var(--red)">SELECT OPPONENT</div>
+  </div>
+  <div class="opponents-grid" id="opponentsList"></div>
+</div>
+
+<!-- ===== BATTLE ===== -->
+<div class="screen" id="battle">
+  <div class="top-bar" style="border-color:var(--red)">
+    <button class="back-btn" onclick="showScreen('play')">â†</button>
+    <div class="logo-sm" id="battleTitle">BATTLE</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="jp-toggle" id="jpToggleBattle" onclick="toggleJP()">JP: OFF</button>
+      <div style="font-family:'Orbitron',sans-serif;font-size:14px;color:var(--gold)" id="roundDisplay">ROUND 1</div>
+    </div>
+  </div>
+  <div class="battle-arena">
+    <div class="fighters-row">
+      <div class="fighter">
+        <span class="fighter-sprite" id="playerSprite">ðŸ¥‹</span>
+        <div class="fighter-name" style="color:#00c864">YOU</div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="fighter">
+        <span class="fighter-sprite" id="enemySprite">ðŸ¥Š</span>
+        <div class="fighter-name" style="color:var(--red)" id="enemyName">RIVAL</div>
+      </div>
+    </div>
+    <div class="health-bars">
+      <div class="health-row">
+        <div class="health-name" style="color:#00c864">YOU</div>
+        <div class="health-bar"><div class="health-fill player" id="playerHealth" style="width:100%"></div></div>
+        <div style="font-size:11px;color:#00c864;font-weight:700;min-width:30px;text-align:right" id="playerHpNum">100</div>
+      </div>
+      <div class="health-row">
+        <div class="health-name right" style="color:var(--red)" id="enemyHealthName">FOE</div>
+        <div class="health-bar"><div class="health-fill enemy" id="enemyHealth" style="width:100%"></div></div>
+        <div style="font-size:11px;color:var(--red);font-weight:700;min-width:30px;text-align:right" id="enemyHpNum">100</div>
+      </div>
+    </div>
+  </div>
+  <div class="score-row">
+    <div class="score-item"><div class="score-label">IPPON</div><div class="score-val" id="ipponScore">0</div></div>
+    <div class="score-item"><div class="score-label">WAZA-ARI</div><div class="score-val" id="wazaScore">0</div></div>
+    <div class="score-item"><div class="score-label">YUKO</div><div class="score-val" id="yukoScore">0</div></div>
+  </div>
+  <div class="moves-section">
+    <div class="moves-title">CHOOSE YOUR MOVE</div>
+    <div class="battle-stage">
+      <div class="stage-header">
+        <div>
+          <div class="stage-label">TECHNIQUE PLAYBACK</div>
+          <div class="stage-tech" id="battleTechniqueTitle">PICK A MOVE</div>
+        </div>
+        <div class="stage-step" id="battleStepCounter">0 / 0</div>
+      </div>
+      <div class="stage-arena">
+        <div class="stage-judoka tori" id="battleTori">🥋</div>
+        <div class="stage-judoka uke" id="battleUke">🤼</div>
+        <div class="stage-step-label" id="battleStepText">Select a technique to see the steps animate.</div>
+      </div>
+      <div class="stage-progress">
+        <div class="stage-progress-fill" id="battleProgress"></div>
+      </div>
+    </div>
+    <div class="moves-grid">
+      <button class="move-btn" data-tech="4" data-type="throw" onclick="doMove('throw', 25, 'Ippon Seoi Nage', 'ipo', 4)">
+        <span class="move-icon">ðŸŒ€</span>
+        <div class="move-name" id="moveNameThrow">THROW</div>
+        <div class="move-dmg" id="moveDmgThrow">25 DMG â€” Seoi Nage</div>
+        <span class="move-demo" onclick="event.stopPropagation(); demoMove(4, 'Ippon Seoi Nage', 'throw')">DEMO</span>
+      </button>
+      <button class="move-btn" data-tech="2" data-type="sweep" onclick="doMove('sweep', 20, 'De Ashi Barai', 'waz', 2)">
+        <span class="move-icon">âš¡</span>
+        <div class="move-name" id="moveNameSweep">SWEEP</div>
+        <div class="move-dmg" id="moveDmgSweep">20 DMG â€” Ashi Barai</div>
+        <span class="move-demo" onclick="event.stopPropagation(); demoMove(2, 'De Ashi Barai', 'sweep')">DEMO</span>
+      </button>
+      <button class="move-btn" data-tech="3" data-type="hold" onclick="doMove('hold', 15, 'Kesa Gatame', 'yuk', 3)">
+        <span class="move-icon">ðŸ”’</span>
+        <div class="move-name" id="moveNameHold">HOLD</div>
+        <div class="move-dmg" id="moveDmgHold">15 DMG â€” Kesa Gatame</div>
+        <span class="move-demo" onclick="event.stopPropagation(); demoMove(3, 'Kesa Gatame', 'hold')">DEMO</span>
+      </button>
+      <button class="move-btn special" data-tech="1" data-type="ippon" onclick="doMove('ippon', 40, 'O GOSHI — IPPON!', 'ipo', 1)">
+        <span class="move-icon">ðŸ’¥</span>
+        <div class="move-name" id="moveNameIppon">IPPON!</div>
+        <div class="move-dmg" id="moveDmgIppon">40 DMG â€” Full Throw</div>
+        <span class="move-demo" onclick="event.stopPropagation(); demoMove(1, 'O Goshi', 'ippon')">DEMO</span>
+      </button>
+    </div>
+    <div class="battle-log" id="battleLog">
+      <span class="log-entry">⚔️ Spar starts! Choose your technique...</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHALLENGE ===== -->
+<div class="screen" id="challenge">
+  <div class="challenge-header">
+    <button class="back-btn" onclick="showScreen('home')">â†</button>
+    <div class="screen-title" style="color:var(--gold)">CHALLENGES</div>
+  </div>
+  <div class="challenges-list">
+    <div class="challenge-card" onclick="startChallenge('daily')">
+      <div class="challenge-icon-wrap daily">ðŸ“…</div>
+      <div class="ch-info">
+        <div class="ch-name">Daily Practice</div>
+        <div class="ch-desc">Complete 3 techniques today to earn bonus XP</div>
+        <div class="ch-reward">ðŸ… +200 XP â€” 1/3 complete</div>
+      </div>
+      <div class="ch-status">ðŸ”µ</div>
+    </div>
+    <div class="challenge-card" onclick="startChallenge('selfdef')">
+      <div class="challenge-icon-wrap selfdef">ðŸ›¡ï¸</div>
+      <div class="ch-info">
+        <div class="ch-name">Self-Defense Scenario</div>
+        <div class="ch-desc">Escape a wrist grab using correct Judo technique</div>
+        <div class="ch-reward">ðŸ… +300 XP â€” Not started</div>
+      </div>
+      <div class="ch-status">â­•</div>
+    </div>
+    <div class="challenge-card" onclick="startChallenge('speed')">
+      <div class="challenge-icon-wrap speed">âš¡</div>
+      <div class="ch-info">
+        <div class="ch-name">Speed Trial</div>
+        <div class="ch-desc">Name 5 throwing techniques in 30 seconds</div>
+        <div class="ch-reward">ðŸ… +150 XP â€” Not started</div>
+      </div>
+      <div class="ch-status">â­•</div>
+    </div>
+    <div class="challenge-card" onclick="startChallenge('tournament')">
+      <div class="challenge-icon-wrap tournament">ðŸ†</div>
+      <div class="ch-info">
+        <div class="ch-name">Weekly Tournament</div>
+        <div class="ch-desc">Win 3 matches to claim the tournament trophy</div>
+        <div class="ch-reward">ðŸ¥‡ +500 XP + Gold Belt Frame</div>
+      </div>
+      <div class="ch-status">âœ…</div>
+    </div>
+    <div class="challenge-card" onclick="startChallenge('selfdef2')">
+      <div class="challenge-icon-wrap selfdef">ðŸ’ª</div>
+      <div class="ch-info">
+        <div class="ch-name">Bear Hug Escape</div>
+        <div class="ch-desc">Learn to break free from a bear hug attack</div>
+        <div class="ch-reward">ðŸ… +250 XP â€” Not started</div>
+      </div>
+      <div class="ch-status">â­•</div>
+    </div>
+    <div class="challenge-card" onclick="startChallenge('quiz')">
+      <div class="challenge-icon-wrap daily">ðŸ§ </div>
+      <div class="ch-info">
+        <div class="ch-name">Judo Quiz</div>
+        <div class="ch-desc">Answer 10 questions about Judo rules and terms</div>
+        <div class="ch-reward">ðŸ… +180 XP â€” Not started</div>
+      </div>
+      <div class="ch-status">â­•</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROGRESS ===== -->
+<div class="screen" id="progress">
+  <div class="progress-header">
+    <button class="back-btn" onclick="showScreen('home')">â†</button>
+    <div class="screen-title" style="color:#00c864">YOUR PROGRESS</div>
+  </div>
+  <div class="progress-content">
+    <div class="rank-card">
+      <span class="rank-belt-display">ðŸ¥‹</span>
+      <div class="rank-title">WHITE BELT</div>
+      <div class="rank-sub">6th Kyu â€” Beginner</div>
+      <div style="margin-top:16px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Progress to Yellow Belt</div>
+        <div style="background:#1e2830;border-radius:3px;height:8px;overflow:hidden">
+          <div style="width:35%;height:100%;background:linear-gradient(90deg,var(--gold),#ffd700)"></div>
+        </div>
+        <div style="font-size:12px;color:var(--gold);margin-top:4px">350 / 1000 XP</div>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val">12</div>
+        <div class="stat-label">BATTLES</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">8</div>
+        <div class="stat-label">WINS</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">5</div>
+        <div class="stat-label">TECHNIQUES</div>
+      </div>
+    </div>
+    <div class="achievements-title">ACHIEVEMENTS</div>
+    <div class="achievement-item">
+      <div class="ach-icon">ðŸŽ¯</div>
+      <div>
+        <div class="ach-name">First Throw</div>
+        <div class="ach-desc">Execute your first technique</div>
+      </div>
+      <div class="ach-check">âœ…</div>
+    </div>
+    <div class="achievement-item">
+      <div class="ach-icon">ðŸ”¥</div>
+      <div>
+        <div class="ach-name">On Fire</div>
+        <div class="ach-desc">3 day practice streak</div>
+      </div>
+      <div class="ach-check">âœ…</div>
+    </div>
+    <div class="achievement-item">
+      <div class="ach-icon">âš”ï¸</div>
+      <div>
+        <div class="ach-name">First Victory</div>
+        <div class="ach-desc">Win your first battle</div>
+      </div>
+      <div class="ach-check">âœ…</div>
+    </div>
+    <div class="achievement-item" style="opacity:0.4">
+      <div class="ach-icon">ðŸ†</div>
+      <div>
+        <div class="ach-name">Tournament Champion</div>
+        <div class="ach-desc">Win a full tournament</div>
+      </div>
+      <div class="ach-check">ðŸ”’</div>
+    </div>
+    <div class="achievement-item" style="opacity:0.4">
+      <div class="ach-icon">â¬›</div>
+      <div>
+        <div class="ach-name">Black Belt</div>
+        <div class="ach-desc">Reach the highest rank</div>
+      </div>
+      <div class="ach-check">ðŸ”’</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RESULT ===== -->
+<div class="screen" id="result">
+  <div class="result-inner" id="resultInner">
+    <div class="result-title win" id="resultTitle">IPPON!</div>
+    <span class="result-emoji" id="resultEmoji">ðŸ†</span>
+    <div style="font-size:18px;color:var(--muted)" id="resultMsg">You won the match!</div>
+    <div class="result-xp" id="resultXP">+150 XP EARNED</div>
+    <div class="result-btns">
+      <button class="r-btn primary" onclick="showScreen('play')">REMATCH</button>
+      <button class="r-btn secondary" onclick="showScreen('home')">HOME</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const techniques = [
+  {
+    id: 1, belt: 'white',
+    name: 'O Goshi', jp: 'å¤§è…°', jpMeaning: 'Major Hip Throw',
+    tags: ['THROW', 'BEGINNER', 'NAGE-WAZA'],
+    done: true,
+    steps: [
+      { text: 'Face your partner (Uke). Grip their right sleeve with your left hand and their collar/lapel with your right hand.', tip: 'Grip firmly but stay relaxed in your shoulders.', anim: 'none' },
+      { text: 'Step in with your right foot, pivoting so your back faces Uke. Your feet should be between their feet.', tip: 'This entry step is called Kuzushi â€” breaking balance.', anim: 'step-in' },
+      { text: 'Wrap your right arm around Uke\'s waist. Pull them close so your hip presses against their hip.', tip: 'Load their weight onto your hip like a fulcrum.', anim: 'wrap' },
+      { text: 'Bend your knees slightly, then straighten while pulling Uke\'s arm down and rotating your body forward.', tip: 'The power comes from your legs, not your arms!', anim: 'lift' },
+      { text: 'Follow through â€” Uke should land on their back in front of you. Maintain your grip throughout.', tip: 'Controlled landing is important â€” this is Judo, not wrestling.', anim: 'throw' }
+    ]
+  },
+  {
+    id: 2, belt: 'white',
+    name: 'De Ashi Barai', jp: 'å‡ºè¶³æ‰•', jpMeaning: 'Forward Foot Sweep',
+    tags: ['SWEEP', 'BEGINNER', 'ASHI-WAZA'],
+    done: false,
+    steps: [
+      { text: 'Take a standard grip â€” left hand on sleeve, right hand on collar. Walk forward with your partner in a natural rhythm.', tip: 'Timing is everything in this technique.' },
+      { text: 'As Uke steps forward with their right foot, sweep it from the outside with the sole of your left foot.', tip: 'Sweep at the ankle level, not the shin.' },
+      { text: 'Simultaneously pull their right sleeve down and push their collar to the right â€” rotating their body as you sweep.', tip: 'The arm action drives them down, the foot sweep removes support.' },
+      { text: 'Uke loses balance and falls to the mat. Your sweep should connect at the exact moment their foot bears weight.', tip: 'Too early or too late and the technique fails â€” practice the timing!' }
+    ]
+  },
+
+  {
+    id: 3, belt: 'white',
+    name: 'Kesa Gatame', jp: 'è¢ˆè£Ÿå›º', jpMeaning: 'Scarf Hold',
+    tags: ['HOLD', 'BEGINNER', 'OSAE-WAZA'],
+    done: false,
+    steps: [
+      { text: 'Uke is lying on their back. Kneel beside them on their right side facing toward their head.', tip: 'Position your knee close to their armpit.' },
+      { text: 'Wrap your right arm around their right arm and grip it tightly under your armpit.', tip: 'Squeeze their arm against your body â€” don\'t let it go.' },
+      { text: 'Place your left arm under their neck, gripping their collar. Your head is close to their chest.', tip: 'Keep your head down and your weight pressing into them.' },
+      { text: 'Spread your legs wide for a stable base. Pull their trapped arm back while pushing with your body weight.', tip: 'The hold must be maintained for 25 seconds for Ippon.' }
+    ]
+  },
+  {
+    id: 4, belt: 'white',
+    name: 'Ippon Seoi Nage', jp: 'ä¸€æœ¬èƒŒè² æŠ•', jpMeaning: 'One-Arm Shoulder Throw',
+    tags: ['THROW', 'BEGINNER', 'NAGE-WAZA'],
+    done: false,
+    steps: [
+      { text: 'Grip Uke\'s right sleeve with your left hand and their collar with your right hand.', tip: 'This is a strong, classic Judo grip.' },
+      { text: 'Pivot 180Â° to the left, stepping in with your right foot first, then left foot. Your back faces Uke.', tip: 'Keep low as you turn â€” bend your knees.' },
+      { text: 'Thread your right arm under Uke\'s right arm, so their arm rests on your shoulder.', tip: 'Your right elbow should point down, their arm across your back.' },
+      { text: 'Bend your knees fully, then spring up and forward, throwing Uke over your right shoulder.', tip: 'The throw comes from straightening your legs explosively.' },
+      { text: 'Uke flies over your shoulder and lands on the mat in front of you. Keep the grip!', tip: 'A clean, fast Seoi Nage can score Ippon in competition.' }
+    ]
+  },
+  {
+    id: 5, belt: 'yellow',
+    name: 'Harai Goshi', jp: 'æ‰•è…°', jpMeaning: 'Sweeping Hip Throw',
+    tags: ['THROW', 'INTERMEDIATE', 'NAGE-WAZA'],
+    done: false,
+    steps: [
+      { text: 'Take standard grip. Break Uke\'s balance forward by pulling their collar and sleeve toward you.', tip: 'Kuzushi must happen before you attempt the throw.' },
+      { text: 'Step across with your right foot, pivoting to face the same direction as Uke.', tip: 'Your right foot should land outside Uke\'s right foot.' },
+      { text: 'Swing your right leg up and back, sweeping both of Uke\'s legs at thigh level.', tip: 'This is a powerful sweeping arc â€” commit fully.' },
+      { text: 'Combine the leg sweep with a strong forward rotation of your upper body. Pull down hard with both arms.', tip: 'The power is in the rotation â€” your whole body twists together.' }
+    ]
+  },
+  {
+    id: 6, belt: 'yellow',
+    name: 'Uki Goshi', jp: 'æµ®è…°', jpMeaning: 'Floating Hip Throw',
+    tags: ['THROW', 'INTERMEDIATE', 'NAGE-WAZA'],
+    done: false,
+    steps: [
+      { text: 'Take grips. Step in close with your right foot, placing it inside Uke\'s feet.', tip: 'A close entry is essential for this technique.' },
+      { text: 'Wrap your right arm around Uke\'s waist from the outside â€” your hip goes under their center of gravity.', tip: 'Unlike O Goshi, your hip goes to the side, not directly behind.' },
+      { text: 'Pull Uke\'s sleeve strongly down and across while twisting your hips to the left.', tip: 'Uke should feel like they are floating over your hip.' },
+      { text: 'Complete the throw by rotating fully. Uke lands on the mat in front of you.', tip: 'The "floating" feeling separates this from a basic hip throw.' }
+    ]
+  },
+  {
+    id: 7, belt: 'green',
+    name: 'Tai Otoshi', jp: 'ä½“è½', jpMeaning: 'Body Drop',
+    tags: ['THROW', 'ADVANCED', 'NAGE-WAZA'],
+    done: false,
+    steps: [
+      { text: 'Take grips. Break balance by pulling Uke forward-right diagonally.', tip: 'Direction of kuzushi is crucial for this throw.' },
+      { text: 'Pivot and step your right foot in front of Uke\'s right foot â€” a blocking trip position.', tip: 'Your right leg acts as a barrier, not a sweep.' },
+      { text: 'Drive both arms down powerfully â€” left arm pulls down, right arm pushes across.', tip: 'The throw is all about the arm action over the leg barrier.' },
+      { text: 'Uke trips over your right leg and falls in a large arc to the mat.', tip: 'This technique relies on arm power and body rotation, not the legs directly.' }
+    ]
+  },
+  {
+    id: 8, belt: 'black',
+    name: 'Tomoe Nage', jp: 'å·´æŠ•', jpMeaning: 'Circle Throw',
+    tags: ['THROW', 'MASTER', 'NAGE-WAZA'],
+    done: false,
+    steps: [
+      { text: 'Take grips. Break Uke\'s balance forward by pulling strongly.', tip: 'This technique requires Uke to be fully off balance forward.' },
+      { text: 'Place your right foot on Uke\'s stomach/abdomen as you fall backward to the mat.', tip: 'Your back hits the mat first â€” control the fall.' },
+      { text: 'Use Uke\'s forward momentum combined with your foot and arm pull to flip them over you.', tip: 'This is a sacrifice throw (Sutemi Waza) â€” you sacrifice your standing position.' },
+      { text: 'Uke flips over your body in a circle. Guide them with your arms as they fly.', tip: 'A perfectly executed Tomoe Nage is one of the most spectacular throws in Judo.' }
+    ]
+  }
+];
+
+const opponents = [
+  { id: 1, name: 'ROOKIE REI', emoji: '😤', belt: 'White Belt', hp: 80, attack: 12, difficulty: 1, bg: '#1a0005' },
+  { id: 2, name: 'YUKI THE SWIFT', emoji: '⚡', belt: 'Yellow Belt', hp: 100, attack: 18, difficulty: 2, bg: '#1a1500' },
+  { id: 3, name: 'MASTER TANAKA', emoji: '🔥', belt: 'Green Belt', hp: 120, attack: 25, difficulty: 3, bg: '#001a00' },
+  { id: 4, name: 'IRON KENJI', emoji: '🛡️', belt: 'Black Belt', hp: 150, attack: 35, difficulty: 4, bg: '#0a0010' },
+];
+
+// ===== STATE =====
+let currentTechnique = null;
+let currentOpponent = null;
+let playerHP = 100, enemyHP = 100;
+let ippon = 0, waza = 0, yuko = 0;
+let battleOver = false;
+let isAnimating = false;
+let jpMode = false;
+
+// ===== SCREEN MANAGEMENT =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'learn') renderTechniques('white');
+  if (id === 'play') renderOpponents();
+}
+
+function toggleJP() {
+  jpMode = !jpMode;
+  const label = jpMode ? 'JP: ON' : 'JP: OFF';
+  ['jpToggleHome','jpToggleBattle'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = label; el.classList.toggle('active', jpMode); }
+  });
+  refreshTechniqueTexts();
+  refreshMoveTexts();
+}
+
+function refreshTechniqueTexts() {
+  if (!currentTechnique) return;
+  const name = currentTechnique.name.toUpperCase();
+  const jp = currentTechnique.jp;
+  const combo = jpMode ? `${name} / ${jp}` : name;
+  document.getElementById('techDetailTitle').textContent = combo;
+  document.getElementById('techDetailName').textContent = combo;
+  document.getElementById('techDetailJp').textContent = `${jp} — ${currentTechnique.jpMeaning}`;
+}
+
+function refreshMoveTexts() {
+  const buttons = document.querySelectorAll('.moves-grid .move-btn');
+  buttons.forEach(btn => {
+    const techId = Number(btn.dataset.tech);
+    const type = btn.dataset.type;
+    const tech = techniques.find(t => t.id === techId);
+    if (!tech) return;
+    const baseName = btn.querySelector('.move-name');
+    const baseDmg = btn.querySelector('.move-dmg');
+    if (baseName) baseName.textContent = jpMode ? `${type.toUpperCase()} / ${tech.jp}` : type.toUpperCase();
+    if (baseDmg) baseDmg.textContent = baseDmg.textContent.replace(/ — .*/, ` — ${tech.name}`);
+  });
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ===== LEARN =====
+function filterBelt(el) {
+  document.querySelectorAll('.belt-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderTechniques(el.dataset.belt);
+}
+
+function renderTechniques(belt) {
+  const list = document.getElementById('techniquesList');
+  const filtered = techniques.filter(t => t.belt === belt);
+  const allBelts = ['white','yellow','orange','green','blue','brown','black'];
+  const beltIdx = allBelts.indexOf(belt);
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted)">
+      <div style="font-size:40px;margin-bottom:12px">ðŸ”’</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px">COMING SOON</div>
+      <div style="font-size:13px;margin-top:8px">More techniques being added for this belt level</div>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map((t, i) => `
+    <div class="technique-card ${t.done ? 'done' : ''}" onclick="showTechnique(${t.id})">
+      <div class="tech-num">${t.done ? 'âœ“' : String(i+1).padStart(2,'0')}</div>
+      <div class="tech-info">
+        <div class="tech-name">${t.name}</div>
+        <div class="tech-name-jp">${t.jp} â€” ${t.jpMeaning}</div>
+        <div class="tech-tags">
+          ${t.tags.map(tag => `<span class="tech-tag">${tag}</span>`).join('')}
+        </div>
+      </div>
+      <div class="tech-arrow">â€º</div>
+    </div>
+  `).join('');
+}
+
+function showTechnique(id) {
+  currentTechnique = techniques.find(t => t.id === id);
+  if (!currentTechnique) return;
+
+  refreshTechniqueTexts();
+
+  const steps = document.getElementById('stepsContainer');
+  steps.innerHTML = `<div class="steps-title">STEP BY STEP</div>` +
+    currentTechnique.steps.map((s, i) => `
+      <div class="step-item">
+        <div class="step-num">${i+1}</div>
+        <div class="step-text">
+          ${s.text}
+          <div class="step-tip">ðŸ’¡ ${s.tip}</div>
+        </div>
+      </div>
+    `).join('');
+
+  const btn = document.getElementById('masterBtn');
+  if (currentTechnique.done) {
+    btn.textContent = 'âœ“ MASTERED';
+    btn.style.background = '#006820';
+  } else {
+    btn.textContent = 'âœ“ MARK AS MASTERED';
+    btn.style.background = 'var(--red)';
+  }
+
+  showScreen('technique');
+}
+
+function playAnimation() {
+  if (!currentTechnique) return;
+  const tori = document.getElementById('toriSprite');
+  const uke = document.getElementById('ukeSprite');
+  const label = document.getElementById('animLabel');
+  const stepEls = document.querySelectorAll('.step-item');
+
+  // reset characters to base state before starting
+  tori.className = 'judoka tori';
+  uke.className = 'judoka uke';
+
+  // helper to clear all highlights
+  function clearHighlights() {
+    stepEls.forEach(el => el.classList.remove('active'));
+  }
+
+  let idx = 0;
+  function runStep() {
+    clearHighlights();
+    if (idx >= currentTechnique.steps.length) {
+      label.textContent = 'IPPON! Technique complete!';
+      tori.className = 'judoka tori';
+      uke.className = 'judoka uke';
+      return;
+    }
+
+    // highlight current step
+    const stepEl = stepEls[idx];
+    if (stepEl) {
+      stepEl.classList.add('active');
+      // scroll the container so the active step is visible
+      stepEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    const step = currentTechnique.steps[idx];
+    label.textContent = `Step ${idx + 1}: ${step.text}`;
+
+    // play animation for this step (use custom class if provided)
+    tori.className = 'judoka tori';
+    uke.className = 'judoka uke';
+    let ani = '';
+    if (step.anim && step.anim !== 'none') ani = step.anim + '-anim';
+    let uAni = '';
+    if (step.ukeAnim) {
+      if (step.ukeAnim !== 'none') uAni = step.ukeAnim + '-anim';
+      // otherwise leave empty
+    } else {
+      // default reaction animation for uke when not specified
+      uAni = 'dodge-anim';
+    }
+    if (ani) tori.classList.add(ani);
+    if (uAni) uke.classList.add(uAni);
+
+    setTimeout(() => {
+      tori.classList.remove('throw-anim');
+      uke.classList.remove('dodge-anim');
+      idx++;
+      runStep();
+    }, 800);
+  }
+
+  // kick off animation sequence
+  runStep();
+}
+
+function markMastered() {
+  if (!currentTechnique) return;
+  currentTechnique.done = true;
+  const btn = document.getElementById('masterBtn');
+  btn.textContent = 'âœ“ MASTERED';
+  btn.style.background = '#006820';
+  showToast('ðŸ… TECHNIQUE MASTERED! +100 XP');
+}
+
+// ===== OPPONENTS =====
+function renderOpponents() {
+  const list = document.getElementById('opponentsList');
+  list.innerHTML = opponents.map(o => `
+    <div class="opponent-card" onclick="startBattle(${o.id})">
+      <div class="opp-avatar" style="background:linear-gradient(135deg,${o.bg},#0a0d14)">
+        <span style="font-size:36px">${o.emoji}</span>
+      </div>
+      <div class="opp-info">
+        <div class="opp-name">${o.name}</div>
+        <div class="opp-belt">${o.belt}</div>
+        <div class="opp-stats">
+          <span class="opp-stat">â¤ï¸ ${o.hp} HP</span>
+          <span class="opp-stat">âš”ï¸ ${o.attack} ATK</span>
+        </div>
+      </div>
+      <div class="difficulty">
+        ${[1,2,3,4].map(d => `<div class="diff-dot" style="background:${d<=o.difficulty?'var(--red)':'#1e2830'}"></div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== BATTLE =====
+function startBattle(id) {
+  currentOpponent = opponents.find(o => o.id === id);
+  if (!currentOpponent) return;
+
+  playerHP = 100; enemyHP = currentOpponent.hp;
+  ippon = 0; waza = 0; yuko = 0;
+  battleOver = false;
+  isAnimating = false;
+
+  document.getElementById('battleTitle').textContent = 'VS ' + currentOpponent.name;
+  document.getElementById('enemyName').textContent = currentOpponent.name;
+  document.getElementById('enemyHealthName').textContent = currentOpponent.name.split(' ')[0];
+  document.getElementById('enemySprite').textContent = currentOpponent.emoji;
+  document.getElementById('battleTori').textContent = '🥋';
+  document.getElementById('battleUke').textContent = currentOpponent.emoji || '🤼';
+
+  // reset cinematic stage
+  document.getElementById('battleTechniqueTitle').textContent = 'PICK A MOVE';
+  document.getElementById('battleStepText').textContent = 'Select a technique to see the steps animate.';
+  document.getElementById('battleStepCounter').textContent = '0 / 0';
+  document.getElementById('battleProgress').style.width = '0%';
+  refreshMoveTexts();
+
+  updateHealthBars();
+  updateScores();
+  document.getElementById('battleLog').innerHTML = `<span class="log-entry">⚔️ Spar starts against ${currentOpponent.name}! Choose your technique...</span>`;
+
+  showScreen('battle');
+}
+
+function updateHealthBars() {
+  const pct = Math.max(0, playerHP);
+  const ePct = Math.max(0, enemyHP / currentOpponent.hp * 100);
+  document.getElementById('playerHealth').style.width = pct + '%';
+  document.getElementById('enemyHealth').style.width = ePct + '%';
+  document.getElementById('playerHpNum').textContent = Math.max(0, playerHP);
+  document.getElementById('enemyHpNum').textContent = Math.max(0, enemyHP);
+}
+
+function updateScores() {
+  document.getElementById('ipponScore').textContent = ippon;
+  document.getElementById('wazaScore').textContent = waza;
+  document.getElementById('yukoScore').textContent = yuko;
+}
+
+// Play the selected technique as a short cinematic before resolving damage
+function playTechniqueInBattle(tech, moveName, moveType) {
+  return new Promise(resolve => {
+    const tori = document.getElementById('battleTori');
+    const uke = document.getElementById('battleUke');
+    const title = document.getElementById('battleTechniqueTitle');
+    const stepLabel = document.getElementById('battleStepText');
+    const counter = document.getElementById('battleStepCounter');
+    const progress = document.getElementById('battleProgress');
+    const animMap = { throw: 'throw-anim', sweep: 'sweep-anim', hold: 'pin-anim', ippon: 'ippon-anim' };
+
+    const jpLabel = jpMode && tech ? ` / ${tech.jp}` : '';
+    title.textContent = moveName.toUpperCase() + jpLabel;
+
+    if (!tech || !tech.steps) {
+      // fallback animation if we don't have step data
+      stepLabel.textContent = 'Freestyle attack!';
+      counter.textContent = '1 / 1';
+      progress.style.width = '100%';
+      tori.className = 'stage-judoka tori ' + (animMap[moveType] || '');
+      uke.className = 'stage-judoka uke dodge-anim';
+      setTimeout(resolve, 400);
+      return;
+    }
+
+    let idx = 0;
+    const total = tech.steps.length;
+    function next() {
+      if (idx >= total) {
+        stepLabel.textContent = 'Impact!';
+        counter.textContent = `${total} / ${total}`;
+        progress.style.width = '100%';
+        setTimeout(resolve, 350);
+        return;
+      }
+
+      const step = tech.steps[idx];
+      counter.textContent = `${idx + 1} / ${total}`;
+      stepLabel.textContent = step.text;
+      progress.style.width = ((idx + 1) / total * 100) + '%';
+
+      // reset classes then apply the step-specific animations
+      tori.className = 'stage-judoka tori';
+      uke.className = 'stage-judoka uke';
+
+      const tAnim = (step.anim && step.anim !== 'none') ? step.anim + '-anim' : (animMap[moveType] || '');
+      const uAnim = (step.ukeAnim && step.ukeAnim !== 'none') ? step.ukeAnim + '-anim' : 'dodge-anim';
+      if (tAnim) tori.classList.add(tAnim);
+      if (uAnim) uke.classList.add(uAnim);
+
+      setTimeout(() => {
+        idx++;
+        next();
+      }, 650);
+    }
+    next();
+  });
+}
+
+// Just show steps, no damage
+async function demoMove(techId, moveName, moveType) {
+  if (isAnimating) return;
+  isAnimating = true;
+  const tech = techniques.find(t => t.id === techId);
+  await playTechniqueInBattle(tech, moveName, moveType);
+  const log = document.getElementById('battleLog');
+  log.innerHTML = `<div class="log-entry good">👀 Coach Mode: ${moveName} demo finished.</div>`;
+  isAnimating = false;
+}
+
+async function doMove(type, dmg, moveName, scoreType, techId) {
+  if (battleOver || isAnimating) return;
+  isAnimating = true;
+
+  const tech = techniques.find(t => t.id === techId);
+  await playTechniqueInBattle(tech, moveName, type);
+
+  // Player attacks
+  const hit = Math.random() > 0.2;
+  const actualDmg = hit ? dmg + Math.floor(Math.random()*10) : 0;
+
+  let logHtml = '';
+
+  if (hit) {
+    enemyHP -= actualDmg;
+    if (scoreType === 'ipo') ippon++;
+    else if (scoreType === 'waz') waza++;
+    else if (scoreType === 'yuk') yuko++;
+
+    // Animate enemy
+    const enemySpr = document.getElementById('enemySprite');
+    enemySpr.classList.add('shake');
+    setTimeout(() => enemySpr.classList.remove('shake'), 500);
+
+    logHtml += `<div class="log-entry hit">âœ… YOU: ${moveName} â€” ${actualDmg} damage!</div>`;
+  } else {
+    logHtml += `<div class="log-entry">âŒ ${moveName} missed! Uke dodged!</div>`;
+  }
+
+  // Enemy counter
+  if (enemyHP > 0) {
+    const eHit = Math.random() > 0.35;
+    const eDmg = eHit ? currentOpponent.attack + Math.floor(Math.random()*8) : 0;
+
+    if (eHit) {
+      playerHP -= eDmg;
+      const playerSpr = document.getElementById('playerSprite');
+      playerSpr.classList.add('shake');
+      setTimeout(() => playerSpr.classList.remove('shake'), 500);
+      logHtml += `<div class="log-entry hit">âš ï¸ ${currentOpponent.name}: Counter attack â€” ${eDmg} damage!</div>`;
+    } else {
+      logHtml += `<div class="log-entry good">ðŸ›¡ï¸ You blocked ${currentOpponent.name}'s attack!</div>`;
+    }
+  }
+
+  updateHealthBars();
+  updateScores();
+
+  const log = document.getElementById('battleLog');
+  log.innerHTML = logHtml;
+
+  // Check win/lose
+  if (enemyHP <= 0) {
+    battleOver = true;
+    setTimeout(() => showResult(true), 800);
+  } else if (playerHP <= 0) {
+    battleOver = true;
+    setTimeout(() => showResult(false), 800);
+  }
+
+  isAnimating = false;
+}
+
+function showResult(win) {
+  document.getElementById('resultTitle').textContent = win ? 'SPAR WON' : 'SPAR LOST';
+  document.getElementById('resultTitle').className = `result-title ${win ? 'win' : 'lose'}`;
+  document.getElementById('resultEmoji').textContent = win ? '👏' : '🤝';
+  document.getElementById('resultMsg').textContent = win
+    ? `Great control. ${currentOpponent.name} taps out.`
+    : `${currentOpponent.name} edged you this round. Reset and try again!`;
+  const xp = win ? 150 : 50;
+  document.getElementById('resultXP').textContent = `+${xp} XP EARNED`;
+  showScreen('result');
+}
+
+// ===== CHALLENGE =====
+function startChallenge(type) {
+  const messages = {
+    daily: 'ðŸ“… Daily Practice started! Complete 3 techniques in Learn mode.',
+    selfdef: 'ðŸ›¡ï¸ Wrist Grab Escape: Going to technique library...',
+    speed: 'âš¡ Speed Trial: Coming soon â€” answer as fast as you can!',
+    tournament: 'ðŸ† Tournament already completed! Great work!',
+    selfdef2: 'ðŸ’ª Bear Hug Escape: Technique loading...',
+    quiz: 'ðŸ§  Judo Quiz: Coming soon!'
+  };
+  showToast(messages[type] || 'Challenge started!');
+  if (type === 'selfdef' || type === 'selfdef2') {
+    setTimeout(() => showScreen('learn'), 1500);
+  }
+}
+</script>
+</body>
+</html>
+
+
+
+
+
+
